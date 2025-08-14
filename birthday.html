@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Birthday Countdown</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: linear-gradient(to bottom right, #fbc2eb, #a6c1ee);
+            padding: 50px;
+            overflow-x: hidden;
+        }
+        .countdown-card {
+            display: inline-block;
+            padding: 20px;
+            border-radius: 15px;
+            background: #fff;
+            box-shadow: 0px 5px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.3s;
+            max-width: 300px;
+        }
+        .countdown-card:hover {
+            transform: scale(1.05);
+        }
+        #countdown {
+            font-size: 22px;
+            margin-top: 15px;
+            display: none;
+        }
+        /* Balloons */
+        .balloon {
+            position: absolute;
+            bottom: -100px;
+            border-radius: 50%;
+            width: 50px;
+            height: 70px;
+            animation: float 6s linear infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-120vh); opacity: 0; }
+        }
+        /* Confetti animation */
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<h1>🎉 Birthday Countdown 🎉</h1>
+
+<div class="countdown-card" onclick="showCountdown('Gbenga Agunloye', '09-06')">
+    <h2>Gbenga Agunloye</h2>
+    <p>Click to see countdown</p>
+    <div id="countdown"></div>
+</div>
+
+<script>
+// Confetti effect
+function launchConfetti() {
+    const duration = 3000;
+    const end = Date.now() + duration;
+    (function frame() {
+        const colors = ['#bb0000', '#ffffff', '#FFD700', '#00FF00', '#0000FF'];
+        for (let i = 0; i < 10; i++) {
+            const confetti = document.createElement("div");
+            confetti.style.position = "fixed";
+            confetti.style.top = "-10px";
+            confetti.style.left = Math.random() * 100 + "%";
+            confetti.style.width = "10px";
+            confetti.style.height = "10px";
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.opacity = 0.9;
+            confetti.style.animation = "fall 3s linear forwards";
+            document.body.appendChild(confetti);
+            setTimeout(() => confetti.remove(), 3000);
+        }
+        if (Date.now() < end) requestAnimationFrame(frame);
+    })();
+}
+
+// Balloons effect
+function releaseBalloons() {
+    for (let i = 0; i < 10; i++) {
+        const balloon = document.createElement("div");
+        balloon.className = "balloon";
+        balloon.style.left = Math.random() * 100 + "vw";
+        balloon.style.backgroundColor = `hsl(${Math.random() * 360}, 80%, 60%)`;
+        balloon.style.animationDuration = (5 + Math.random() * 3) + "s";
+        document.body.appendChild(balloon);
+        setTimeout(() => balloon.remove(), 8000);
+    }
+}
+
+function showCountdown(name, monthDay) {
+    document.getElementById("countdown").style.display = "block";
+
+    // Start celebration instantly on click
+    launchConfetti();
+    releaseBalloons();
+    
+    function updateCountdown() {
+        let now = new Date();
+        let currentYear = now.getFullYear();
+        let target = new Date(`${monthDay}-${currentYear}T00:00:00`);
+
+        // If birthday has passed this year, set for next year
+        if (target < now) {
+            target.setFullYear(currentYear + 1);
+        }
+
+        let diff = target - now;
+
+        if (diff <= 0) {
+            document.getElementById("countdown").innerHTML = `🎂 Happy Birthday, ${name}! 🎂`;
+            return;
+        }
+
+        let days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        let hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        let minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        let seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+        document.getElementById("countdown").innerHTML =
+            `${name}'s Birthday in ${days}d ${hours}h ${minutes}m ${seconds}s`;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+}
+</script>
+
+</body>
+</html>
